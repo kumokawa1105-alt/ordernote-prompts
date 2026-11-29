@@ -150,6 +150,7 @@
   .link-row a:hover strong { color: var(--accent); text-decoration: underline; }
   .link-row a span { font-size: .75rem; color: var(--muted); }
   .link-row .edit-btn { flex-shrink: 0; }
+  .copy-all { margin-left: auto; font-size: .8rem; padding: 6px 12px; }
   .sort-toggle { margin-left: auto; display: flex; gap: 4px; }
   .sort-toggle button {
     border: 1px solid var(--border); background: var(--surface); color: var(--muted);
@@ -1133,6 +1134,7 @@ Day2が終了したのが、同日の22時なので、それ以降に届いて�
         linkGroups: [
           {
             heading: "セミナースライド",
+            copyAll: true,
             links: [
               { label: "Day1", url: "https://www.canva.com/design/DAG7CYfYjs4/v_FYEaRYjiv21W6fDiDMGw/edit?utm_content=DAG7CYfYjs4&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton" },
               { label: "Day2", url: "https://www.canva.com/design/DAG7EgCoYeQ/1A0S66KXSsYcpIXQEWQ1KA/edit?utm_content=DAG7EgCoYeQ&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton" },
@@ -1340,7 +1342,9 @@ sections.forEach(sec => {
       mode.linkGroups.forEach(g => {
         const groupEl = document.createElement("div");
         groupEl.className = "group";
-        groupEl.innerHTML = `<div class="group-head"><h4>${esc(g.heading)}</h4>${g.sortable ? `<div class="sort-toggle"><button data-dir="desc">最新順</button><button data-dir="asc">古い順</button></div>` : ""}</div>`;
+        groupEl.innerHTML = `<div class="group-head"><h4>${esc(g.heading)}</h4>${g.sortable ? `<div class="sort-toggle"><button data-dir="desc">最新順</button><button data-dir="asc">古い順</button></div>` : ""}${g.copyAll ? `<button class="copy-btn copy-all">まとめてコピー</button>` : ""}</div>`;
+        const allBtn = groupEl.querySelector(".copy-all");
+        if (allBtn) allBtn.addEventListener("click", () => copy(g.links.map(l => `${l.label}\n${l.url}`).join("\n\n"), allBtn, "まとめてコピー"));
         const list = document.createElement("div");
         list.className = "link-list";
         const roundOf = l => parseInt((l.tag || "").match(/\d+/)?.[0] || "0", 10);
