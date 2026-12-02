@@ -1079,7 +1079,6 @@ Day2が終了したのが、同日の22時なので、それ以降に届いて�
     modes: [
       {
         label: "有料投稿",
-        extraLinks: [{ label: "💬 Discordを開く", url: "https://discord.com/channels/1204249503473860639/1463384043348561994" }],
         dateField: { key: "前回投稿日", label: "望月の前回投稿日", def: "2026-11-19" },
         link: "https://docs.google.com/document/d/1r2PnI0J0xd2mgua0Qqcwcd0VJocJ7eFriGVsfiXbLN0/edit?tab=t.keiguguokavo",
         groups: [
@@ -1116,27 +1115,28 @@ Day2が終了したのが、同日の22時なので、それ以降に届いて�
       },
       {
         label: "ライブ把握",
-        dateField: { key: "ライブ日", label: "ライブ開催日", def: "2026-11-20" },
+        dateField: { key: "ライブ日", label: "ライブ開催日", def: "2026-11-20", countKey: "ライブ回", countLabel: "回数", countDef: "22" },
+        extraLinks: [{ label: "💬 Discordを開く", url: "https://discord.com/channels/1204249503473860639/1463384043348561994" }],
         link: "https://docs.google.com/document/d/1PjmeIdJobC4Ek0cuheL8F3E0pzf3w6XTDMRin3TX4Gs/edit?tab=t.0",
         groups: [
           {
             cards: [
               {
                 title: "ライブ動画を読み込ませてマニュアルを更新",
-                body: `{{ライブ日}}に新しく[[22回目]]のライブを行ったので、以下のライブの動画を書き読み込んで。
+                body: `{{ライブ日}}に新しく{{ライブ回}}回目のライブを行ったので、以下のライブの動画を書き読み込んで。
 
 デスクトップにある、オーダーノート_フィードバックメッセージ作成マニュアル.mdもアップデートしておいて。
 
-{{ライブ日:年}}（[[22回目]]）
+{{ライブ日:年}}（{{ライブ回}}回目）
 [[https://youtu.be/BmHHpAnLx08]]`
               },
               {
                 title: "ライブ動画を読み込ませてマニュアルを更新（ダウンロード版）",
-                body: `{{ライブ日}}に新しく[[22回目]]のライブを行ったので、以下のライブの動画を書き読み込んで。
+                body: `{{ライブ日}}に新しく{{ライブ回}}回目のライブを行ったので、以下のライブの動画を書き読み込んで。
 
 ダウンロードにあるオーダーノートというフォルダ内にあるオーダーノート_フィードバックメッセージ作成マニュアル.mdもアップデートしておいて。
 
-{{ライブ日:年}}（[[22回目]]）
+{{ライブ日:年}}（{{ライブ回}}回目）
 [[https://youtu.be/BmHHpAnLx08]]`
               }
             ]
@@ -1235,6 +1235,14 @@ function choiceBox(ch) {
   mark();
   return box;
 }
+/* カレンダー横の回数（{{キー}} → 数字） */
+const extraCounts = {};
+sections.forEach(sec => sec.modes.forEach(m => {
+  const df = m.dateField;
+  if (!df || !df.countKey) return;
+  const v = load("count-" + df.countKey);
+  extraCounts[df.countKey] = v !== null ? v : (df.countDef || "");
+}));
 const fmtMD = iso => { if (!iso) return ""; const [, m, d] = iso.split("-").map(Number); return `${m}/${d}`; };
 const fmtYMD = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${y}年${m}月${d}日`; };
 function lookup(k, f, secId) {
@@ -1243,6 +1251,7 @@ function lookup(k, f, secId) {
   const linked = { "事前ワーク案内日": "prework", "Day1案内日": "day1", "Day2案内日": "day2" }[k];
   if (linked) return fmtDate(dates[linked]) || "（案内日未設定）";
   if (k in choices) return choices[k];
+  if (k in extraCounts) return extraCounts[k] || "（回数未設定）";
   if (k in extraDates) return (f === "年" ? fmtYMD : fmtMD)(extraDates[k]) || "（日付未設定）";
   return null;
 }
@@ -1435,8 +1444,12 @@ sections.forEach(sec => {
       const box = document.createElement("div");
       box.className = "settings";
       box.style.margin = "0 0 20px";
-      box.innerHTML = `<label>${esc(df.label)}<input type="date" value="${esc(extraDates[df.key])}"></label><span class="preview"></span>`;
-      const inp = box.querySelector("input");
+      box.innerHTML = `<label>${esc(df.label)}<input type="date" value="${esc(extraDates[df.key])}"></label>` +
+        (df.countKey ? `<label>${esc(df.countLabel || "回数")}<span><input type="number" min="1" class="count-in" value="${esc(extraCounts[df.countKey])}"> 回目</span></label>` : "") +
+        `<span class="preview"></span>`;
+      const cin = box.querySelector(".count-in");
+      if (cin) cin.addEventListener("input", () => { extraCounts[df.countKey] = cin.value; save("count-" + df.countKey, cin.value); refresh(); });
+      const inp = box.querySelector('input[type="date"]');
       const pv = box.querySelector(".preview");
       const show = () => pv.textContent = extraDates[df.key] ? "→ " + fmtDate(extraDates[df.key]) : "";
       inp.addEventListener("input", () => { extraDates[df.key] = inp.value; save("date-x-" + df.key, inp.value); show(); refresh(); });
