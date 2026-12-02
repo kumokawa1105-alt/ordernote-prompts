@@ -1079,6 +1079,7 @@ Day2が終了したのが、同日の22時なので、それ以降に届いて�
     modes: [
       {
         label: "有料投稿",
+        extraLinks: [{ label: "💬 Discordを開く", url: "https://discord.com/channels/1204249503473860639/1463384043348561994" }],
         dateField: { key: "前回投稿日", label: "望月の前回投稿日", def: "2026-11-19" },
         link: "https://docs.google.com/document/d/1r2PnI0J0xd2mgua0Qqcwcd0VJocJ7eFriGVsfiXbLN0/edit?tab=t.keiguguokavo",
         groups: [
@@ -1125,6 +1126,15 @@ Day2が終了したのが、同日の22時なので、それ以降に届いて�
                 body: `{{ライブ日}}に新しく[[22回目]]のライブを行ったので、以下のライブの動画を書き読み込んで。
 
 デスクトップにある、オーダーノート_フィードバックメッセージ作成マニュアル.mdもアップデートしておいて。
+
+{{ライブ日:年}}（[[22回目]]）
+[[https://youtu.be/BmHHpAnLx08]]`
+              },
+              {
+                title: "ライブ動画を読み込ませてマニュアルを更新（ダウンロード版）",
+                body: `{{ライブ日}}に新しく[[22回目]]のライブを行ったので、以下のライブの動画を書き読み込んで。
+
+ダウンロードにあるオーダーノートというフォルダ内にあるオーダーノート_フィードバックメッセージ作成マニュアル.mdもアップデートしておいて。
 
 {{ライブ日:年}}（[[22回目]]）
 [[https://youtu.be/BmHHpAnLx08]]`
@@ -1416,6 +1426,9 @@ sections.forEach(sec => {
     if (mode.link) {
       modeEl.insertAdjacentHTML("beforeend", `<a class="doc-link" href="${esc(mode.link)}" target="_blank" rel="noopener">📄 Googleドキュメントを開く<span>${esc(mode.link)}</span></a>`);
     }
+    (mode.extraLinks || []).forEach(l => {
+      modeEl.insertAdjacentHTML("beforeend", `<a class="doc-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<span>${esc(l.url)}</span></a>`);
+    });
 
     if (mode.dateField) {
       const df = mode.dateField;
