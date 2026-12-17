@@ -1346,7 +1346,12 @@ inKai.addEventListener("input", () => { save("kai", inKai.value); refresh(); });
 
 function renderCard(p, secId, key) {
   const storeKey = "body-" + key;
-  const savedBody = load(storeKey);
+  let savedBody = load(storeKey);
+  /* 以前に編集した文面でも、後から入力欄にした部分は入力欄の値が入るように置き換える */
+  if (savedBody !== null && p.body.includes("{{ライブURL}}") && !savedBody.includes("{{ライブURL}}")) {
+    const migrated = savedBody.replace(/\[\[https?:\/\/[^\]]+\]\]/, "{{ライブURL}}");
+    if (migrated !== savedBody) { savedBody = migrated; save(storeKey, savedBody); }
+  }
   const st = { body: savedBody !== null ? savedBody : p.body, secId, el: null };
   pres.push(st);
 
