@@ -288,6 +288,8 @@
     padding: 6px 10px;
   }
   .settings input[type="number"] { width: 90px; }
+  .settings .url-field { flex: 1 1 260px; min-width: 0; }
+  .settings .url-field input { width: 100%; }
   .settings .preview { font-size: .9rem; color: var(--text); font-weight: 600; }
   .empty {
     padding: 20px; text-align: center; color: var(--muted); font-size: .9rem;
@@ -1150,7 +1152,7 @@ Day2が終了したのが、同日の22時なので、それ以降に届いて�
       },
       {
         label: "ライブ把握",
-        dateField: { key: "ライブ日", label: "ライブ開催日", def: "2026-11-20", countKey: "ライブ回", countLabel: "回数", countDef: "22" },
+        dateField: { key: "ライブ日", label: "ライブ開催日", def: "2026-11-20", countKey: "ライブ回", countLabel: "回数", countDef: "22", urlKey: "ライブURL", urlLabel: "動画URL", urlDef: "https://youtu.be/BmHHpAnLx08" },
         extraLinks: [{ label: "💬 Discordを開く", url: "https://discord.com/channels/1204249503473860639/1463384043348561994" }],
         link: "https://docs.google.com/document/d/1PjmeIdJobC4Ek0cuheL8F3E0pzf3w6XTDMRin3TX4Gs/edit?tab=t.0",
         groups: [
@@ -1163,7 +1165,7 @@ Day2が終了したのが、同日の22時なので、それ以降に届いて�
 デスクトップにある、オーダーノート_フィードバックメッセージ作成マニュアル.mdもアップデートしておいて。
 
 {{ライブ日:年}}（{{ライブ回}}回目）
-[[https://youtu.be/BmHHpAnLx08]]`
+{{ライブURL}}`
               },
               {
                 title: "ライブ動画を読み込ませてマニュアルを更新（ダウンロード版）",
@@ -1172,7 +1174,7 @@ Day2が終了したのが、同日の22時なので、それ以降に届いて�
 ダウンロードにあるオーダーノートというフォルダ内にあるオーダーノート_フィードバックメッセージ作成マニュアル.mdもアップデートしておいて。
 
 {{ライブ日:年}}（{{ライブ回}}回目）
-[[https://youtu.be/BmHHpAnLx08]]`
+{{ライブURL}}`
               },
               {
                 title: "ライブ内容を整理させる",
@@ -1290,6 +1292,14 @@ sections.forEach(sec => sec.modes.forEach(m => {
   const v = load("count-" + df.countKey);
   extraCounts[df.countKey] = v !== null ? v : (df.countDef || "");
 }));
+/* カレンダー横のURL（{{キー}} → URL） */
+const extraUrls = {};
+sections.forEach(sec => sec.modes.forEach(m => {
+  const df = m.dateField;
+  if (!df || !df.urlKey) return;
+  const v = load("url-" + df.urlKey);
+  extraUrls[df.urlKey] = v !== null ? v : (df.urlDef || "");
+}));
 const fmtMD = iso => { if (!iso) return ""; const [, m, d] = iso.split("-").map(Number); return `${m}/${d}`; };
 const fmtYMD = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${y}年${m}月${d}日`; };
 /* トーク履歴のファイル名（通常回 / 世界ちゃん特別企画） */
@@ -1314,6 +1324,7 @@ function lookup(k, f, secId) {
   if (linked) return fmtDate(dates[linked]) || "（案内日未設定）";
   if (k in choices) return choices[k];
   if (k in extraCounts) return extraCounts[k] || "（回数未設定）";
+  if (k in extraUrls) return extraUrls[k] || "（URL未設定）";
   if (k in extraDates) return (f === "年" ? fmtYMD : fmtMD)(extraDates[k]) || "（日付未設定）";
   return null;
 }
@@ -1513,7 +1524,10 @@ sections.forEach(sec => {
       box.style.margin = "0 0 20px";
       box.innerHTML = `<label>${esc(df.label)}<input type="date" value="${esc(extraDates[df.key])}"></label>` +
         (df.countKey ? `<label>${esc(df.countLabel || "回数")}<span><input type="number" min="1" class="count-in" value="${esc(extraCounts[df.countKey])}"> 回目</span></label>` : "") +
+        (df.urlKey ? `<label class="url-field">${esc(df.urlLabel || "URL")}<input type="url" class="url-in" placeholder="https://..." value="${esc(extraUrls[df.urlKey])}"></label>` : "") +
         `<span class="preview"></span>`;
+      const uin = box.querySelector(".url-in");
+      if (uin) uin.addEventListener("input", () => { extraUrls[df.urlKey] = uin.value.trim(); save("url-" + df.urlKey, uin.value.trim()); refresh(); });
       const cin = box.querySelector(".count-in");
       if (cin) cin.addEventListener("input", () => { extraCounts[df.countKey] = cin.value; save("count-" + df.countKey, cin.value); refresh(); });
       const inp = box.querySelector('input[type="date"]');
